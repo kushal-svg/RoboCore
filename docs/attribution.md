@@ -1,10 +1,23 @@
-# Source attribution
+# Acknowledgments and References
 
-- `firmware/include/tm4c123gh6pm.h` is the supplied Texas Instruments TivaWare register header, revision 2.2.0.295. Its copyright and redistribution terms are preserved in full.
-- Clock API and 40 MHz configuration are based on the supplied Jason Losh clock library; `clock.c` is a GCC-oriented implementation with PLL bypass/lock handling.
-- `wait.c` implements the supplied delay interface (Jason Losh, transcribed by Bud Davis), using a different cycle-counter method. It is not required by the scheduled control loop.
-- The supplied TI CCS startup source is not included. The GCC startup uses the prior RoboCore assembly startup, with explicit vector entries for UART0 and SysTick. CCS `_c_int00` and `#pragma DATA_SECTION` are not used. No TI startup code is redistributed.
-- Reference: TI TM4C123GH6PM datasheet SPMS376E, sections 2.5.4, 5.3, 14.3–14.6; https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf
-- Gazebo ROS integration reference: https://gazebosim.org/docs/latest/ros2_integration/
+## Third-Party Resources
 
-The supplied classroom sources other than the TI header have no explicit redistribution license in the supplied files. Their original copies are not packaged. Check course/author permissions before publishing any original classroom source.
+- Texas Instruments TivaWare 2.2.0.295:
+  TM4C123GH6PM register definitions. Original copyright
+  and license terms are preserved in the header file.
+- Jason Losh: System clock and delay library references.
+- Bud Davis: Delay library transcription.
+
+The clock and delay implementations were adapted for
+ARM GCC. The project uses a GCC-compatible startup
+routine instead of the CCS startup library.
+
+Original classroom source files are not redistributed.
+Any derived code remains subject to applicable permissions.
+
+## Technical References
+
+- [TM4C123GH6PM Datasheet](https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf)
+- [ROS 2 Documentation](https://docs.ros.org/)
+- [Gazebo Documentation](https://gazebosim.org/docs/)
+- [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)
