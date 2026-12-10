@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build files
+build/
+install/
+log/
+*.o
+*.elf
+*.bin
+*.out
+
+# FPGA simulation
+obj_dir/
+*.vcd
+*.fst
+sim_build/
+
+# Editor and local configuration
+.vscode/
+.env
+
+# ROS logs
+*.log
