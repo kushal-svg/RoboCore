@@ -75,7 +75,7 @@ because GPU overhead outweighed the computational benefit.
 - RTL accelerator is simulated and synthesized,
   not deployed on a physical FPGA.
 - Benchmarks represent individual measured runs.
-- ROS 2 and Gazebo integration remains experimental.
+- Gazebo navigation has been validated, but collision measurement is not implemented.
 
 ## ROS 2 and Gazebo Hardware-in-the-Loop Validation
 

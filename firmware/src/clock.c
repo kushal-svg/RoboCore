@@ -1,4 +1,4 @@
-/* 40 MHz clock interface based on the supplied Jason Losh clock library.
+/* System clock configuration based on Jason Losh's clock library.
  * GCC implementation adds explicit PLL bypass, lock check and fallback. */
 #include "clock.h"
 #include "tm4c123gh6pm.h"

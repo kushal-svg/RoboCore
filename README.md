@@ -23,7 +23,7 @@ The host plans a collision-clear route using a known occupancy map. The MCU rece
 - `simulation/`: differential-drive kinematic and first-order motor plant; optional Gazebo world.
 - `cuda/`: CPU/GPU comparison and optional GPU occupancy-map inflation (`--gpu`). This is map processing, not camera or neural-network inference.
 - `rtl/`: streaming CRC16 hardware design, simulation testbench and generic synthesis. No physical FPGA implementation or speedup is claimed.
-- `ros2_ws/src/robocore_hil.py`: experimental ROS 2 adapter for Gazebo DiffDrive; does not require colcon. Uses odometry feedback and maps effort to velocity references for Gazebo's internal actuator. Not a motor torque simulation.
+- `ros2_ws/src/robocore_hil.py`: ROS 2 hardware-in-the-loop adapter for Gazebo DiffDrive; does not require colcon. Uses odometry feedback and maps effort to velocity references for Gazebo's internal actuator. Not a motor torque simulation.
 - `dashboard/`: local browser telemetry; `benchmarks/`: generated CSV traces.
 
 ## Build and run (Ubuntu/WSL)
@@ -32,7 +32,7 @@ The host plans a collision-clear route using a known occupancy map. The MCU rece
 source .venv/bin/activate
 make -C firmware
 bash scripts/build_host.sh
-python -m pytest -q tests/test_control.py
+env -u PYTHONPATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/test_control.py
 python -m simulation.run --mock
 ```
 
@@ -57,7 +57,7 @@ make -C rtl
 
 CPU/GPU equality is checked before reporting GPU results. CUDA timings are a single warmed sample; kernel-only and transfer-inclusive times are separate. RTL synthesis is generic (Yosys), not device placement or timing closure. The CRC RTL is a separate candidate accelerator, not connected to the live MCU.
 
-Experimental Gazebo adapter: stop any other HIL process first, use three terminals from the repo root.
+Gazebo hardware-in-the-loop simulation: stop any other HIL process first, use three terminals from the repo root.
 
 ```bash
 bash scripts/gazebo.sh
@@ -68,7 +68,7 @@ source /opt/ros/lyrical/setup.bash
 /usr/bin/python3 ros2_ws/src/robocore_hil.py --port /dev/ttyACM0
 ```
 
-Stop the adapter before closing Gazebo; if it is killed abruptly Gazebo may retain the last velocity reference. Restart the world for each run. The main Python plant is the reference demo; Gazebo integration is experimental and requires local validation. See `docs/protocol.md`, `docs/validation.md` and `docs/attribution.md`.
+Stop the adapter before closing Gazebo; if it is killed abruptly Gazebo may retain the last velocity reference. Restart the world for each run. The main Python plant is the reference demo; Gazebo integration has been validated through autonomous goal completion. Collision measurement is not implemented. See `docs/protocol.md`, `docs/validation.md` and `docs/attribution.md`.
 
 ## Experimental Results
 
@@ -114,3 +114,22 @@ using the physical TM4C123GH6PM for embedded control.
 | Final controller state | Stopped |
 
 Gazebo collision measurement remains a future improvement.
+
+## Demonstration
+
+### Hardware-in-the-Loop Navigation
+
+![Navigation Progress](docs/screenshots/Hill_goal_progress.png)
+
+![Path Tracking](docs/screenshots/Hill_goal_progress_0.png)
+
+### Successful Goal Completion
+
+![Goal Reached](docs/screenshots/hill_goal_reached.png)
+
+## Project Resources
+
+- [Experimental Results](benchmarks/results.md)
+- [System Validation](docs/validation.md)
+- [Communication Protocol](docs/protocol.md)
+- [Acknowledgments](docs/attribution.md)

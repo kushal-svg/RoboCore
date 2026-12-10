@@ -1,5 +1,5 @@
-/* GCC-compatible replacement for the supplied Jason Losh / Bud Davis delay.
- * Uses the Cortex-M4 cycle counter instead of compiler-dependent R0/R1 code.
+/* Microsecond delay interface based on the work of Jason Losh and Bud Davis.
+ * Uses the Cortex-M4 cycle counter.
  * Not used by the control loop, which is scheduled using SysTick. */
 #include "wait.h"
 #include "clock.h"

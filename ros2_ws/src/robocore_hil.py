@@ -1,4 +1,4 @@
-"""Experimental ROS 2/Gazebo HIL adapter (run using system Python)."""
+"""ROS 2/Gazebo hardware-in-the-loop adapter."""
 import sys, math, time, argparse
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
