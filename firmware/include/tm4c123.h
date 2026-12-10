@@ -32,4 +32,22 @@
 #define UART_FR_RXFE        0x10
 #define UART_FR_TXFF        0x20
 
+
+// UART interrupt registers
+#define UART0_IFLS_R    REG32(0x4000C034)
+#define UART0_IM_R      REG32(0x4000C038)
+#define UART0_MIS_R     REG32(0x4000C040)
+#define UART0_ICR_R     REG32(0x4000C044)
+
+// NVIC registers
+#define NVIC_EN0_R      REG32(0xE000E100)
+
+// UART interrupt masks
+#define UART_IM_RXIM    0x10
+#define UART_IM_RTIM    0x40
+
+#define UART_ICR_RXIC   0x10
+#define UART_ICR_RTIC   0x40
+
+
 #endif

@@ -1,83 +1,56 @@
-#include "tm4c123.h"
+#include <stdint.h>
+#include "tm4c123gh6pm.h"
 #include "uart.h"
+#define RX_BUFFER_SIZE 256u
+static volatile uint8_t rxBuffer[RX_BUFFER_SIZE];
+static volatile uint32_t rxHead, rxTail, rxErrors;
 
 void initUART0(void)
 {
-    // Enable clocks for UART0 and Port A
-    SYSCTL_RCGCUART_R |= 0x01;
-    SYSCTL_RCGCGPIO_R |= 0x01;
-
-    // Wait for both peripherals to become ready
-    while (!(SYSCTL_PRUART_R & 0x01));
-    while (!(SYSCTL_PRGPIO_R & 0x01));
-
-    // Disable UART before configuration
+    SYSCTL_RCGCUART_R |= SYSCTL_RCGCUART_R0;
+    SYSCTL_RCGCGPIO_R |= SYSCTL_RCGCGPIO_R0;
+    while (!(SYSCTL_PRUART_R & SYSCTL_PRUART_R0)) {}
+    while (!(SYSCTL_PRGPIO_R & SYSCTL_PRGPIO_R0)) {}
     UART0_CTL_R = 0;
-
-    // Configure PA0 and PA1 for UART operation
-    GPIO_PORTA_AMSEL_R &= ~0x03;
-    GPIO_PORTA_AFSEL_R |= 0x03;
-
-    GPIO_PORTA_PCTL_R &= ~0x000000FF;
-    GPIO_PORTA_PCTL_R |= 0x00000011;
-
-    GPIO_PORTA_DIR_R &= ~0x01;
-    GPIO_PORTA_DIR_R |= 0x02;
-
-    GPIO_PORTA_DEN_R |= 0x03;
-
-    // Select the 16 MHz internal oscillator
-    UART0_CC_R = 0x05;
-
-    // Set baud rate to 115200
+    GPIO_PORTA_AMSEL_R &= ~3u;
+    GPIO_PORTA_AFSEL_R |= 3u;
+    GPIO_PORTA_PCTL_R = (GPIO_PORTA_PCTL_R & ~0xffu) |
+                        GPIO_PCTL_PA0_U0RX | GPIO_PCTL_PA1_U0TX;
+    GPIO_PORTA_DIR_R = (GPIO_PORTA_DIR_R & ~1u) | 2u;
+    GPIO_PORTA_DEN_R |= 3u;
+    // Independent 16 MHz UART clock, even when the CPU runs at 40 MHz.
+    UART0_CC_R = UART_CC_CS_PIOSC;
     UART0_IBRD_R = 8;
     UART0_FBRD_R = 44;
-
-    // 8 data bits, 1 stop bit, no parity, FIFO enabled
-    UART0_LCRH_R = 0x70;
-
-    // Clear any previous receive errors
-    UART0_ECR_R = 0xFF;
-
-    // Enable UART, transmitter and receiver
-    UART0_CTL_R = 0x301;
+    UART0_LCRH_R = UART_LCRH_WLEN_8 | UART_LCRH_FEN;
+    UART0_IFLS_R = UART_IFLS_RX1_8;
+    UART0_ECR_R = 0xff;
+    UART0_ICR_R = 0x7ff;
+    UART0_CTL_R = UART_CTL_UARTEN | UART_CTL_RXE | UART_CTL_TXE;
+    UART0_IM_R = UART_IM_RXIM | UART_IM_RTIM;
+    NVIC_EN0_R = 1u << (INT_UART0 - 16);
 }
-
 void putcUART0(char c)
 {
-    // Wait until space is available in the TX FIFO
-    while (UART0_FR_R & UART_FR_TXFF);
-
+    while (UART0_FR_R & UART_FR_TXFF) {}
     UART0_DR_R = (uint8_t)c;
 }
-
-char getcUART0(void)
+void UART0_Handler(void)
 {
-    uint32_t data;
-
-    while (1)
-    {
-        // Wait until the RX FIFO contains data
-        while (UART0_FR_R & UART_FR_RXFE);
-
-        data = UART0_DR_R;
-
-        // Discard bytes containing receive errors
-        if (data & 0xF00)
-        {
-            UART0_ECR_R = 0xFF;
-            continue;
-        }
-
-        return (char)(data & 0xFF);
+    UART0_ICR_R = UART_ICR_RXIC | UART_ICR_RTIC;
+    while (!(UART0_FR_R & UART_FR_RXFE)) {
+        uint32_t data = UART0_DR_R;
+        uint32_t next = (rxHead + 1u) % RX_BUFFER_SIZE;
+        if (data & 0xf00u) { UART0_ECR_R = 0xff; rxErrors++; }
+        else if (next == rxTail) { rxErrors++; }
+        else { rxBuffer[rxHead] = (uint8_t)data; rxHead = next; }
     }
 }
-
-void putsUART0(const char *str)
+uint8_t tryGetcUART0(char *c)
 {
-    while (*str != '\0')
-    {
-        putcUART0(*str);
-        str++;
-    }
+    if (rxHead == rxTail) return 0;
+    *c = (char)rxBuffer[rxTail];
+    rxTail = (rxTail + 1u) % RX_BUFFER_SIZE;
+    return 1;
 }
+uint32_t getUART0OverflowCount(void) { return rxErrors; }

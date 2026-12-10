@@ -25,3 +25,10 @@ sim_build/
 
 # ROS logs
 *.log
+
+# Runtime telemetry
+/dashboard/state.json
+/dashboard/state.tmp
+/benchmarks/*_run.csv
+*.so
+*:Zone.Identifier
