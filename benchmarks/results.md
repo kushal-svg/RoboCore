@@ -92,3 +92,22 @@ because GPU overhead outweighed the computational benefit.
 - Final controller state: STOPPED
 - Collision detection: Not implemented in Gazebo adapter
 
+
+## V1.1 Embedded Timing Validation
+
+- Fixed-period 100 Hz control scheduling
+- DWT hardware cycle counter profiling
+- Runtime timing diagnostics over UART
+- Benchmark duration: 5.004 seconds
+- STEP requests: 250
+- Executed control ticks: 500
+- Skipped periods: 0
+- Maximum recorded scheduling lateness: 0 ms
+- Maximum observed control duration: 3 us
+- Existing hardware regression tests: 4/4 PASS
+- Diagnostic timeout isolation: PASS
+- Statistics reset on re-arm: PASS
+
+Measurements represent a single hardware run.
+Scheduling lateness has 1 ms resolution.
+These results do not establish hard real-time guarantees.

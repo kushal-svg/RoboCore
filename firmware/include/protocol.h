@@ -6,6 +6,7 @@
 #define CMD_STOP 2
 #define CMD_STATUS 3
 #define CMD_ARM 4
+#define CMD_TIMING 5
 #define RESP_STATUS 0x81
 uint16_t crc16(const uint8_t *data, unsigned n);
 int16_t read16(const uint8_t *p);

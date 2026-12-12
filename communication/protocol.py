@@ -3,6 +3,7 @@ import struct
 import time
 
 STEP, STOP, STATUS, ARM, RESPONSE = 1, 2, 3, 4, 0x81
+TIMING = 5
 ARMED, TIMEOUT, STOPPED, RX_ERROR = 1, 2, 4, 8
 SYNC = b'\xaa\x55'
 SIZE = 14
@@ -43,8 +44,8 @@ class Parser:
 class SerialController:
     def __init__(self, port):
         import serial
-        self.uart = serial.Serial(port, 115200, timeout=0.02, write_timeout=0.2)
-        time.sleep(0.5)
+        self.uart = serial.Serial(port, 115200, timeout=0.1, write_timeout=0.2)
+        time.sleep(1.0)
         self.uart.reset_input_buffer()
         self.parser = Parser()
         self.seq = 0

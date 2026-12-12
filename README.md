@@ -133,3 +133,35 @@ Gazebo collision measurement remains a future improvement.
 - [System Validation](docs/validation.md)
 - [Communication Protocol](docs/protocol.md)
 - [Acknowledgments](docs/attribution.md)
+
+## Firmware timing diagnostics (V1.1)
+
+The cooperative control scheduler maintains a fixed 10 ms release phase.
+When delayed, it skips missed periods instead of executing repeated PID
+updates on stale feedback. The Cortex-M4 DWT cycle counter measures the
+elapsed duration of control calls, including interrupt preemption. UART
+command 5 reports timing statistics without changing the control state or
+refreshing its failsafe. Timing values are observations, not hard real-time
+or worst-case execution-time guarantees.
+
+After flashing, resetting the board and closing other serial clients:
+
+```bash
+python -m tests.timing_check --seconds 5 --output benchmarks/timing_v11.json
+```
+
+See [protocol details](docs/protocol.md) for field definitions. The timing
+scheduler also has native tests in `tests/native_timing.c`.
+
+## V1.1 - Embedded Timing Diagnostics
+
+- Fixed-period PID scheduling
+- DWT-based execution time profiling
+- Missed-period detection
+- Runtime timing statistics over UART
+
+Physical hardware testing recorded 500 control cycles,
+zero skipped periods and a maximum observed control
+duration of 3 microseconds over a five-second benchmark.
+
+[Detailed results](benchmarks/results.md)
